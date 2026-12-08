@@ -3,6 +3,41 @@
 
     class Membership {
         public const FREE_CALLS_PER_YEAR = 3;
+        public const YEAR_PRICE = 200.00;
+
+        public static function startOrRenew(int $userId, string $expectedEnd): void {
+            $conn = Database::connect();
+            $conn->beginTransaction();
+            try {
+                $customer = $conn->prepare("SELECT id FROM users WHERE id = :id AND role = 'customer' FOR UPDATE");
+                $customer->bindValue(':id', $userId, \PDO::PARAM_INT);
+                $customer->execute();
+                if (!$customer->fetchColumn()) {
+                    throw new \DomainException('Deze klant bestaat niet.');
+                }
+
+                $latest = $conn->prepare('SELECT MAX(end_date) FROM memberships WHERE user_id = :id');
+                $latest->bindValue(':id', $userId, \PDO::PARAM_INT);
+                $latest->execute();
+                $end = (string) $latest->fetchColumn();
+                if ($end !== $expectedEnd) {
+                    throw new \DomainException('Het lidmaatschap is intussen gewijzigd. Controleer de nieuwe einddatum.');
+                }
+
+                // Bewaar elk betaald jaar apart, ook als het pas later ingaat.
+                $insert = $conn->prepare('INSERT INTO memberships (user_id, start_date, end_date, price)
+                    SELECT :id, start_day, DATE_ADD(start_day, INTERVAL 1 YEAR), :price
+                    FROM (SELECT GREATEST(CURDATE(), COALESCE(:end_date, CURDATE())) AS start_day) AS period_dates');
+                $insert->bindValue(':id', $userId, \PDO::PARAM_INT);
+                $insert->bindValue(':end_date', $end === '' ? null : $end);
+                $insert->bindValue(':price', self::YEAR_PRICE);
+                $insert->execute();
+                $conn->commit();
+            } catch (\Throwable $e) {
+                $conn->rollBack();
+                throw $e;
+            }
+        }
 
         // Het lidmaatschap dat vandaag geldig is, of null als de klant geen geldig lidmaatschap heeft.
         public static function getActive(int $userId): ?array {
