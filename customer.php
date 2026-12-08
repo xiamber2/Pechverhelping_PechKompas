@@ -39,11 +39,12 @@ $breakdowns = Breakdown::getByCustomer($userId);
 $used = $membership ? Breakdown::countSince($userId, $membership['start_date']) : 0;
 $freeLeft = max(0, Membership::FREE_CALLS_PER_YEAR - $used);
 $current = Breakdown::getCurrentForCustomer($userId);
-$running = $current && in_array($current['status'], ['open', 'assigned'], true) ? $current : null;
+$running = $current && in_array($current['status'], ['open', 'assigned', 'accepted'], true) ? $current : null;
 
 $statusLabels = [
     'open' => 'Ontvangen',
-    'assigned' => 'Pechverhelper onderweg',
+    'assigned' => 'Pechverhelper toegewezen',
+    'accepted' => 'Pechverhelper onderweg',
     'resolved' => 'Opgelost',
     'cancelled' => 'Geannuleerd',
 ];
@@ -79,11 +80,13 @@ $statusLabels = [
                 <h2 class="panic__title">
                     <?php if ($running['status'] === 'open'): ?>
                         We hebben je oproep ontvangen
+                    <?php elseif ($running['status'] === 'assigned'): ?>
+                        We verwittigen een pechverhelper
                     <?php else: ?>
                         <?= htmlspecialchars($running['helper_name'], ENT_QUOTES, 'UTF-8') ?> is onderweg naar je
                     <?php endif; ?>
                 </h2>
-                <a class="btn btn--primary" id="helper-phone" <?= $running['status'] === 'assigned' && !empty($running['helper_phone']) ? 'href="tel:' . htmlspecialchars($running['helper_phone'], ENT_QUOTES, 'UTF-8') . '"' : 'hidden' ?>>Bel je pechverhelper</a>
+                <a class="btn btn--primary" id="helper-phone" <?= $running['status'] === 'accepted' && !empty($running['helper_phone']) ? 'href="tel:' . htmlspecialchars($running['helper_phone'], ENT_QUOTES, 'UTF-8') . '"' : 'hidden' ?>>Bel je pechverhelper</a>
                 <p class="call-location">📍 <?= htmlspecialchars($running['location'], ENT_QUOTES, 'UTF-8') ?></p>
                 <p class="panic__tip">Blijf veilig achter de vangrail en trek je fluohesje aan.</p>
             </section>
@@ -138,7 +141,7 @@ $statusLabels = [
                                 <strong><?= date('d/m/Y H:i', strtotime($item['created_at'])) ?></strong>
                                 <p><?= htmlspecialchars($item['location'], ENT_QUOTES, 'UTF-8') ?></p>
                             </div>
-                            <span class="badge <?= in_array($item['status'], ['open', 'assigned']) ? 'badge--yellow' : 'badge--green' ?>"><?= $statusLabels[$item['status']] ?></span>
+                            <span class="badge <?= in_array($item['status'], ['open', 'assigned', 'accepted']) ? 'badge--yellow' : 'badge--green' ?>"><?= $statusLabels[$item['status']] ?></span>
                         </li>
                     <?php endforeach; ?>
                 </ul>
