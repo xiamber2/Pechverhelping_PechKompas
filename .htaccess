@@ -1,0 +1,10 @@
+# Bezoekers mogen de inhoud van mappen niet zien
+Options -Indexes
+
+# De startpagina
+DirectoryIndex index.php
+
+# config.php wordt alleen door PHP ingeladen, nooit rechtstreeks geopend
+<Files "config.php">
+    Require all denied
+</Files>
