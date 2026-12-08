@@ -17,6 +17,10 @@ if (User::hasRole('customer')) {
     header('Location: customer.php');
     exit;
 }
+if (User::hasRole('helper')) {
+    header('Location: helper.php');
+    exit;
+}
 ?><!DOCTYPE html>
 <html lang="nl">
 <head>
