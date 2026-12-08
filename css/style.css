@@ -346,6 +346,7 @@ img {
     white-space: nowrap;
 }
 
+.badge[hidden] { display: none; }
 .badge--yellow { background: var(--yellow); color: var(--navy); }
 .badge--red { background: #d92d20; color: var(--white); }
 .badge--green { background: var(--success-bg); color: var(--success); }
@@ -637,6 +638,156 @@ img {
     font-size: 0.9rem;
 }
 
+/* Menu in de bovenbalk (medewerker) */
+.topbar__nav {
+    display: flex;
+    gap: 4px;
+    margin-right: auto;
+}
+
+.topbar__link {
+    padding: 8px 14px;
+    border-radius: 10px;
+    color: var(--navy);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.topbar__link:hover {
+    background: var(--grey-light);
+}
+
+.topbar__link:focus-visible {
+    outline: 3px solid var(--navy);
+    outline-offset: 2px;
+}
+
+.topbar__link[aria-current="page"] {
+    background: var(--yellow);
+}
+
+/* Klantenlijst (medewerker) */
+.customers {
+    overflow-x: auto;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+}
+
+.customers__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.customers__table th,
+.customers__table td {
+    padding: 14px 16px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.customers__table thead th {
+    background: var(--grey-light);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.customers__table tbody th {
+    font-weight: 600;
+}
+
+.customers__table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.customers__table a {
+    color: var(--navy);
+}
+
+/* Wie op activatie wacht, krijgt een gele streep links en een lichtgele achtergrond */
+.customers__row--waiting {
+    background: #fff9e8;
+}
+
+.customers__row--waiting > th {
+    box-shadow: inset 6px 0 0 var(--yellow);
+}
+
+.customers__muted {
+    color: var(--muted);
+}
+
+.customers__message {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--success-bg);
+    color: var(--success);
+    font-weight: 600;
+}
+
+.customers__message:empty {
+    display: none;
+}
+
+.customers__message--error {
+    background: var(--error-bg);
+    color: var(--error);
+}
+
+/* Schakelaar: <button role="switch">. aria-checked bepaalt of hij aan of uit staat. */
+.switch {
+    position: relative;
+    width: 52px;
+    height: 30px;
+    padding: 0;
+    border: 2px solid var(--muted);
+    border-radius: 999px;
+    background: var(--white);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.switch__knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: transform 0.2s, background 0.2s;
+}
+
+.switch[aria-checked="true"] {
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.switch[aria-checked="true"] .switch__knob {
+    background: var(--white);
+    transform: translateX(22px);
+}
+
+.switch:focus-visible {
+    outline: 3px solid var(--navy);
+    outline-offset: 3px;
+}
+
+.switch:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .switch,
+    .switch__knob {
+        transition: none;
+    }
+}
+
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -672,6 +823,16 @@ img {
 
     .topbar__name {
         display: none;
+    }
+
+    /* Menu op een eigen regel onder logo en uitlogknop */
+    .topbar {
+        flex-wrap: wrap;
+    }
+
+    .topbar__nav {
+        order: 3;
+        width: 100%;
     }
 
     .callbar__link {
