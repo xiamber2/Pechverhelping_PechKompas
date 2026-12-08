@@ -851,3 +851,7 @@ img {
         display: block;
     }
 }
+
+#helper-phone[hidden], #running-call[hidden] {
+    display: none;
+}

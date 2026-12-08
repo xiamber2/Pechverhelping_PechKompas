@@ -38,7 +38,8 @@ $vehicles = Vehicle::getByUser($userId);
 $breakdowns = Breakdown::getByCustomer($userId);
 $used = $membership ? Breakdown::countSince($userId, $membership['start_date']) : 0;
 $freeLeft = max(0, Membership::FREE_CALLS_PER_YEAR - $used);
-$running = Breakdown::hasRunningCall($userId) ? $breakdowns[0] : null;
+$current = Breakdown::getCurrentForCustomer($userId);
+$running = $current && in_array($current['status'], ['open', 'assigned'], true) ? $current : null;
 
 $statusLabels = [
     'open' => 'Ontvangen',
@@ -69,11 +70,11 @@ $statusLabels = [
             <p class="form__error">Je hebt geen geldig lidmaatschap. Bel ons om je lidmaatschap te (her)activeren.</p>
         <?php endif; ?>
 
-        <?php if (isset($_GET['called'])): ?><p class="form__success">Je oproep is verstuurd! Een medewerker stuurt zo snel mogelijk een pechverhelper.</p><?php endif; ?>
+        <?php if (isset($_GET['called'])): ?><p id="call-sent" class="form__success">Je oproep is verstuurd! Een medewerker stuurt zo snel mogelijk een pechverhelper.</p><?php endif; ?>
         <?php if (isset($error)): ?><p class="form__error"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 
         <?php if ($running): ?>
-            <section class="panic panic--running">
+            <section class="panic panic--running" id="running-call" aria-live="polite">
                 <span class="badge <?= $running['status'] === 'open' ? 'badge--red' : 'badge--yellow' ?>"><?= $statusLabels[$running['status']] ?></span>
                 <h2 class="panic__title">
                     <?php if ($running['status'] === 'open'): ?>
@@ -82,10 +83,14 @@ $statusLabels = [
                         <?= htmlspecialchars($running['helper_name'], ENT_QUOTES, 'UTF-8') ?> is onderweg naar je
                     <?php endif; ?>
                 </h2>
-                <p>📍 <?= htmlspecialchars($running['location'], ENT_QUOTES, 'UTF-8') ?></p>
+                <a class="btn btn--primary" id="helper-phone" <?= $running['status'] === 'assigned' && !empty($running['helper_phone']) ? 'href="tel:' . htmlspecialchars($running['helper_phone'], ENT_QUOTES, 'UTF-8') . '"' : 'hidden' ?>>Bel je pechverhelper</a>
+                <p class="call-location">📍 <?= htmlspecialchars($running['location'], ENT_QUOTES, 'UTF-8') ?></p>
                 <p class="panic__tip">Blijf veilig achter de vangrail en trek je fluohesje aan.</p>
             </section>
-        <?php elseif ($membership): ?>
+            <p id="call-update" role="status"></p>
+        <?php endif; ?>
+        <?php if ($membership): ?>
+            <div id="call-form" <?= $running ? 'hidden' : '' ?>>
             <form action="" method="post" class="panic form">
                 <h2 class="panic__title">Sta je in panne?</h2>
                 <p class="panic__text">Vul je locatie in en wij sturen een pechverhelper.<?php if ($freeLeft === 0): ?> <strong>Let op: je hebt je 3 gratis oproepen gebruikt, deze oproep kost €80.</strong><?php endif; ?></p>
@@ -120,6 +125,7 @@ $statusLabels = [
 
                 <button type="submit" class="btn btn--primary btn--panic">Ik sta in panne</button>
             </form>
+            </div>
         <?php endif; ?>
 
         <?php if (!empty($breakdowns)): ?>
@@ -127,7 +133,7 @@ $statusLabels = [
                 <h2 class="history__title">Mijn oproepen</h2>
                 <ul class="history__list">
                     <?php foreach ($breakdowns as $item): ?>
-                        <li class="history__item">
+                        <li class="history__item" data-call-id="<?= (int) $item['id'] ?>">
                             <div>
                                 <strong><?= date('d/m/Y H:i', strtotime($item['created_at'])) ?></strong>
                                 <p><?= htmlspecialchars($item['location'], ENT_QUOTES, 'UTF-8') ?></p>
