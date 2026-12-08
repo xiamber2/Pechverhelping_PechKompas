@@ -120,6 +120,37 @@
             return $statement->fetchAll(\PDO::FETCH_ASSOC);
         }
 
+        // Alle klanten met de einddatum van hun laatste lidmaatschap (NULL als ze er geen hebben).
+        // Klanten die nog op activatie wachten (is_active = 0) komen bovenaan, de nieuwste eerst.
+        public static function getCustomers(): array {
+            $conn = Database::connect();
+            $statement = $conn->prepare('SELECT u.id, u.firstname, u.lastname, u.email, u.phone, u.is_active,
+                    (SELECT MAX(m.end_date) FROM memberships m WHERE m.user_id = u.id) AS membership_end
+                FROM users u
+                WHERE u.role = \'customer\'
+                ORDER BY u.is_active ASC, u.created_at DESC');
+            $statement->execute();
+            return $statement->fetchAll(\PDO::FETCH_ASSOC);
+        }
+
+        // Een klantaccount activeren (true) of deactiveren (false).
+        // Werkt alleen op klanten: zo kan niemand via dit stukje code een medewerker of pechverhelper uitschakelen.
+        public static function setActive(int $userId, bool $active): void {
+            $conn = Database::connect();
+
+            $statement = $conn->prepare('SELECT id FROM users WHERE id = :id AND role = \'customer\'');
+            $statement->bindValue(':id', $userId);
+            $statement->execute();
+            if (!$statement->fetch()) {
+                throw new \Exception("Deze klant bestaat niet.");
+            }
+
+            $statement = $conn->prepare('UPDATE users SET is_active = :is_active WHERE id = :id AND role = \'customer\'');
+            $statement->bindValue(':is_active', $active ? 1 : 0, \PDO::PARAM_INT);
+            $statement->bindValue(':id', $userId, \PDO::PARAM_INT);
+            $statement->execute();
+        }
+
         public static function isLoggedIn(): bool {
             return isset($_SESSION['user_id']);
         }
