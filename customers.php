@@ -2,12 +2,31 @@
 include_once(__DIR__ . "/bootstrap.php");
 
 use PechKompas\User;
+use PechKompas\Membership;
 
 if (!User::hasRole('admin')) {
     header('Location: index.php');
     exit;
 }
 
+$_SESSION['membership_token'] ??= bin2hex(random_bytes(32));
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    try {
+        if (!hash_equals($_SESSION['membership_token'], (string) ($_POST['token'] ?? ''))) {
+            throw new DomainException('Vernieuw de pagina en probeer het opnieuw.');
+        }
+        Membership::startOrRenew((int) ($_POST['customer_id'] ?? 0), (string) ($_POST['end_date'] ?? ''));
+        $_SESSION['membership_message'] = 'Het lidmaatschap is opgeslagen.';
+    } catch (DomainException $e) {
+        $_SESSION['membership_message'] = $e->getMessage();
+    } catch (Throwable $e) {
+        $_SESSION['membership_message'] = 'Het opslaan is mislukt. Probeer het opnieuw.';
+    }
+    header('Location: customers.php', true, 303);
+    exit;
+}
+$message = $_SESSION['membership_message'] ?? '';
+unset($_SESSION['membership_message']);
 $customers = User::getCustomers();
 $waiting = count(array_filter($customers, fn($c) => (int) $c['is_active'] === 0));
 $today = date('Y-m-d');
@@ -36,7 +55,7 @@ $today = date('Y-m-d');
         </div>
 
         <!-- js/customers.js schrijft hier wat er gebeurd is, zodat ook een schermlezer het hoort -->
-        <p class="customers__message" id="customers-message" role="status"></p>
+        <p class="customers__message" id="customers-message" role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
 
         <?php if (count($customers) === 0): ?>
             <p class="calls__empty">Er zijn nog geen klanten.</p>
@@ -70,6 +89,12 @@ $today = date('Y-m-d');
                                         <?= htmlspecialchars(date('d/m/Y', strtotime($end)), ENT_QUOTES, 'UTF-8') ?>
                                         <?php if ($end < $today): ?><span class="badge badge--red">Verlopen</span><?php endif; ?>
                                     <?php endif; ?>
+                                    <form method="post" action="customers.php">
+                                        <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['membership_token'], ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="customer_id" value="<?= (int) $customer['id'] ?>">
+                                        <input type="hidden" name="end_date" value="<?= htmlspecialchars($end ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                        <button class="btn btn--ghost" type="submit"><?= $end === null || $end < $today ? 'Jaarlidmaatschap starten' : 'Een jaar verlengen' ?></button>
+                                    </form>
                                 </td>
                                 <td>
                                     <span class="badge <?= $active ? 'badge--green' : 'badge--yellow' ?>" data-status><?= $active ? 'Actief' : 'Wacht op activatie' ?></span>

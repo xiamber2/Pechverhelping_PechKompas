@@ -136,6 +136,21 @@
             return $statement->fetchAll(\PDO::FETCH_ASSOC);
         }
 
+        // Geef de lopende oproep terug, of de laatste om de eindstatus te tonen.
+        public static function getCurrentForCustomer(int $customerId): ?array {
+            $conn = Database::connect();
+            $statement = $conn->prepare("SELECT b.id, b.status, b.location,
+                    CONCAT(h.firstname, ' ', h.lastname) AS helper_name, h.phone AS helper_phone
+                FROM breakdowns b
+                LEFT JOIN users h ON h.id = b.helper_id
+                WHERE b.customer_id = :customer_id
+                ORDER BY (b.status IN ('open', 'assigned')) DESC, b.created_at DESC, b.id DESC
+                LIMIT 1");
+            $statement->bindValue(':customer_id', $customerId, \PDO::PARAM_INT);
+            $statement->execute();
+            return $statement->fetch(\PDO::FETCH_ASSOC) ?: null;
+        }
+
         public static function getByCustomer(int $customerId): array {
             $conn = Database::connect();
             $statement = $conn->prepare('SELECT b.*, v.brand, v.model, v.license_plate,
