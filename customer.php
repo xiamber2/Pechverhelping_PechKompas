@@ -87,6 +87,14 @@ $statusLabels = [
                     <?php endif; ?>
                 </h2>
                 <a class="btn btn--primary" id="helper-phone" <?= $running['status'] === 'accepted' && !empty($running['helper_phone']) ? 'href="tel:' . htmlspecialchars($running['helper_phone'], ENT_QUOTES, 'UTF-8') . '"' : 'hidden' ?>>Bel je pechverhelper</a>
+                <div id="cancel-controls" <?= $running['status'] !== 'open' ? 'hidden' : '' ?>>
+                    <button type="button" class="btn btn--ghost" id="cancel-call">Oproep annuleren</button>
+                    <div id="cancel-confirmation" hidden>
+                        <p>Ben je zeker dat je deze oproep wilt annuleren?</p>
+                        <button type="button" class="btn btn--primary" id="confirm-cancel" data-call-id="<?= (int) $running['id'] ?>">Ja, annuleer</button>
+                        <button type="button" class="btn btn--ghost" id="keep-call">Nee, behoud oproep</button>
+                    </div>
+                </div>
                 <p class="call-location">📍 <?= htmlspecialchars($running['location'], ENT_QUOTES, 'UTF-8') ?></p>
                 <p class="panic__tip">Blijf veilig achter de vangrail en trek je fluohesje aan.</p>
             </section>
