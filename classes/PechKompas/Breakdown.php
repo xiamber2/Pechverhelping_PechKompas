@@ -165,6 +165,17 @@
             return $statement->fetchAll(\PDO::FETCH_ASSOC);
         }
 
+        // Een klant kan alleen zijn eigen open oproep annuleren.
+        public static function cancel(int $breakdownId, int $customerId): void {
+            $conn = Database::connect();
+            $statement = $conn->prepare('UPDATE breakdowns SET status = \'cancelled\' WHERE id = :id AND customer_id = :customer_id AND status = \'open\'');
+            $statement->bindValue(':id', $breakdownId, \PDO::PARAM_INT);
+            $statement->bindValue(':customer_id', $customerId, \PDO::PARAM_INT);
+            $statement->execute();
+            if ($statement->rowCount() === 0) {
+                throw new \Exception("Je kan deze oproep niet (meer) annuleren.");
+            }
+        }
         // De admin stuurt een pechverhelper naar een open oproep.
         public static function assignHelper(int $breakdownId, int $helperId): bool {
             $conn = Database::connect();

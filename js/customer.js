@@ -33,6 +33,49 @@ const runningCall = document.querySelector('#running-call');
 if (runningCall) {
     const feedback = document.querySelector('#call-update');
     const phone = document.querySelector('#helper-phone');
+    const cancelControls = document.querySelector('#cancel-controls');
+    const cancelButton = document.querySelector('#cancel-call');
+    const confirmation = document.querySelector('#cancel-confirmation');
+    const confirmButton = document.querySelector('#confirm-cancel');
+    const keepButton = document.querySelector('#keep-call');
+
+    cancelButton.addEventListener('click', function () {
+        cancelButton.hidden = true;
+        confirmation.hidden = false;
+    });
+
+    keepButton.addEventListener('click', function () {
+        confirmation.hidden = true;
+        cancelButton.hidden = false;
+    });
+
+    confirmButton.addEventListener('click', async function () {
+        confirmButton.disabled = true;
+        keepButton.disabled = true;
+        const formData = new FormData();
+        formData.append('breakdown_id', confirmButton.dataset.callId);
+
+        try {
+            const response = await fetch('ajax/cancelBreakdown.php', {
+                method: 'POST',
+                body: formData,
+            });
+            const result = await response.json();
+            if (!response.ok || result.status !== 'success') {
+                feedback.textContent = result.message || 'Annuleren is niet gelukt.';
+                confirmation.hidden = true;
+                cancelButton.hidden = false;
+                return;
+            }
+            // Herlaad om ook het aantal gratis oproepen en de geschiedenis bij te werken.
+            window.location.reload();
+        } catch (error) {
+            feedback.textContent = 'Er liep iets mis. Probeer opnieuw.';
+        } finally {
+            confirmButton.disabled = false;
+            keepButton.disabled = false;
+        }
+    });
     const labels = {
         open: 'Ontvangen',
         assigned: 'Pechverhelper toegewezen',
@@ -69,6 +112,11 @@ if (runningCall) {
             }
 
             // 'onderweg' pas als de pechverhelper geaccepteerd heeft (issue #4)
+            cancelControls.hidden = call.status !== 'open';
+            if (cancelControls.hidden) {
+                confirmation.hidden = true;
+                cancelButton.hidden = false;
+            }
             const onTheWay = call.status === 'accepted';
             const badge = runningCall.querySelector('.badge');
             badge.textContent = labels[call.status];
