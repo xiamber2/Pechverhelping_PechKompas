@@ -47,10 +47,12 @@ CREATE TABLE IF NOT EXISTS breakdowns (
     latitude DECIMAL(10,7) NULL,
     longitude DECIMAL(10,7) NULL,
     description TEXT NULL,
-    status ENUM('open','assigned','resolved','cancelled') NOT NULL DEFAULT 'open',
+    -- open = nieuw, assigned = toegewezen aan een pechverhelper, accepted = pechverhelper is onderweg
+    status ENUM('open','assigned','accepted','resolved','cancelled') NOT NULL DEFAULT 'open',
     company_cost DECIMAL(10,2) NOT NULL DEFAULT 100.00,
     customer_fee DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    accepted_at DATETIME NULL,
     resolved_at DATETIME NULL,
     FOREIGN KEY (customer_id) REFERENCES users(id),
     FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE SET NULL,

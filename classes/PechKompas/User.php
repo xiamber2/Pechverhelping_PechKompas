@@ -112,7 +112,7 @@
         public static function getHelpers(): array {
             $conn = Database::connect();
             $statement = $conn->prepare('SELECT u.id, u.firstname, u.lastname,
-                    (SELECT COUNT(*) FROM breakdowns b WHERE b.helper_id = u.id AND b.status = \'assigned\') AS busy
+                    (SELECT COUNT(*) FROM breakdowns b WHERE b.helper_id = u.id AND b.status IN (\'assigned\', \'accepted\')) AS busy
                 FROM users u
                 WHERE u.role = \'helper\' AND u.is_active = 1
                 ORDER BY u.firstname');
