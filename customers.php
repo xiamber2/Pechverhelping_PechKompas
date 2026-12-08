@@ -50,8 +50,11 @@ $today = date('Y-m-d');
                 <h1 class="dashboard__title">Klanten</h1>
                 <p class="dashboard__text">Activeer een account met de schakelaar. Pas daarna kan de klant inloggen.</p>
             </div>
-            <!-- js/customers.js past deze teller aan na elke klik op een schakelaar -->
-            <p class="badge badge--red" id="waiting-count"<?= $waiting === 0 ? ' hidden' : '' ?>><?= $waiting ?> wacht<?= $waiting === 1 ? '' : 'en' ?> op activatie</p>
+            <div class="dashboard__actions">
+                <!-- js/customers.js past deze teller aan na elke klik op een schakelaar -->
+                <p class="badge badge--red" id="waiting-count"<?= $waiting === 0 ? ' hidden' : '' ?>><?= $waiting ?> wacht<?= $waiting === 1 ? '' : 'en' ?> op activatie</p>
+                <a href="customer-new.php" class="btn btn--primary btn--inline">+ Nieuwe klant</a>
+            </div>
         </div>
 
         <!-- js/customers.js schrijft hier wat er gebeurd is, zodat ook een schermlezer het hoort -->
