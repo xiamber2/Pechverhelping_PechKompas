@@ -76,7 +76,13 @@ function renderCard(b, helpers, isNew) {
     const card = el('article', 'call call--' + b.status + (isNew ? ' call--new' : ''));
 
     const head = el('div', 'call__head');
-    head.appendChild(el('span', 'badge ' + (b.status === 'open' ? 'badge--red' : 'badge--yellow'), b.status === 'open' ? 'Nieuw' : 'Onderweg'));
+    const badges = {
+        open: ['badge--red', 'Nieuw'],
+        assigned: ['badge--yellow', 'Wacht op bevestiging'],
+        accepted: ['badge--green', 'Onderweg'],
+    };
+    const [badgeClass, badgeText] = badges[b.status] || badges.open;
+    head.appendChild(el('span', 'badge ' + badgeClass, badgeText));
     head.appendChild(el('span', 'call__time', timeAgo(b.minutes_ago)));
     card.appendChild(head);
 
@@ -112,6 +118,10 @@ function renderCard(b, helpers, isNew) {
 
     if (b.status === 'open') {
         card.appendChild(renderAssignForm(b, helpers));
+    } else if (b.status === 'assigned') {
+        // Toegewezen, maar de pechverhelper heeft nog niet geaccepteerd (js/helper.js).
+        // Weigert hij, dan komt de oproep vanzelf terug als 'open'.
+        card.appendChild(el('p', 'call__helper', '⏳ ' + b.helper_name + ' moet nog bevestigen'));
     } else {
         card.appendChild(el('p', 'call__helper', '🚚 ' + b.helper_name + ' is onderweg'));
     }

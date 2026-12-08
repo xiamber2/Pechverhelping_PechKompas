@@ -449,6 +449,22 @@ img {
     border-left-color: var(--yellow);
 }
 
+/* Pechverhelper heeft de oproep geaccepteerd en is onderweg */
+.call--accepted {
+    border-left-color: var(--success);
+}
+
+/* Knoppen van de pechverhelper: accepteren / weigeren / afsluiten */
+.call__actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.call__actions .btn {
+    flex: 1;
+}
+
 .call--new {
     animation: arrive 1.2s ease-out;
 }

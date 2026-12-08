@@ -35,7 +35,8 @@ if (runningCall) {
     const phone = document.querySelector('#helper-phone');
     const labels = {
         open: 'Ontvangen',
-        assigned: 'Pechverhelper onderweg',
+        assigned: 'Pechverhelper toegewezen',
+        accepted: 'Pechverhelper onderweg',
         resolved: 'Opgelost',
         cancelled: 'Geannuleerd'
     };
@@ -51,7 +52,7 @@ if (runningCall) {
             if (!response.ok || result.status !== 'success') throw new Error();
 
             const call = result.data;
-            const active = call && (call.status === 'open' || call.status === 'assigned');
+            const active = call && ['open', 'assigned', 'accepted'].includes(call.status);
             if (call) {
                 const historyBadge = document.querySelector('[data-call-id="' + Number(call.id) + '"] .badge');
                 if (historyBadge) {
@@ -67,15 +68,19 @@ if (runningCall) {
                 return;
             }
 
-            const assigned = call.status === 'assigned';
+            // 'onderweg' pas als de pechverhelper geaccepteerd heeft (issue #4)
+            const onTheWay = call.status === 'accepted';
             const badge = runningCall.querySelector('.badge');
             badge.textContent = labels[call.status];
-            badge.className = 'badge ' + (assigned ? 'badge--yellow' : 'badge--red');
-            runningCall.querySelector('.panic__title').textContent = assigned
-                ? (call.helper_name || 'Je pechverhelper') + ' is onderweg naar je'
-                : 'We hebben je oproep ontvangen';
+            badge.className = 'badge ' + (call.status === 'open' ? 'badge--red' : 'badge--yellow');
+            const titles = {
+                open: 'We hebben je oproep ontvangen',
+                assigned: 'We verwittigen een pechverhelper',
+                accepted: (call.helper_name || 'Je pechverhelper') + ' is onderweg naar je',
+            };
+            runningCall.querySelector('.panic__title').textContent = titles[call.status];
             runningCall.querySelector('.call-location').textContent = '📍 ' + call.location;
-            phone.hidden = !(assigned && call.helper_phone);
+            phone.hidden = !(onTheWay && call.helper_phone);
             if (!phone.hidden) phone.href = 'tel:' + call.helper_phone;
             else phone.removeAttribute('href');
             feedback.textContent = '';
