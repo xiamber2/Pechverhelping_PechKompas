@@ -30,7 +30,7 @@ if (User::hasRole('helper')) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+    <?php include __DIR__ . '/stylesheet.inc.php'; ?>
 </head>
 <body>
     <?php include_once(__DIR__ . "/header.inc.php"); ?>

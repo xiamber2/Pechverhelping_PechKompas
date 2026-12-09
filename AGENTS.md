@@ -29,6 +29,7 @@ Volgende keer: ...
 ```
 
 ## Project rules (PechKompas)
+- Include `stylesheet.inc.php` in the head of each frontend page. It versions the CSS URL automatically when `css/style.css` changes.
 - PHP + MySQL with OOP: classes live in `classes/PechKompas/` (namespace = folder), loaded by `bootstrap.php`.
 - Database access only through PDO prepared statements (`prepare` + `bindValue`) inside classes. Never put queries in the frontend pages.
 - Escape all output with `htmlspecialchars` (PHP) or `textContent` (JavaScript).
