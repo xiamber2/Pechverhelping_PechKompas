@@ -5,11 +5,13 @@ Pechverhelping-applicatie in PHP + MySQL (OOP). Klanten doen een oproep als ze i
 # Online website
 https://pechkompas.site.je/login.php
 
-# Teamleden
-Zeno: zenovh3
-Ilyas: denilly2
-Wolf: WolfVa
-Xian: xiamber2
+# Team
+| First name | Username |
+|------------|----------|
+|Zeno        | zenovh3|
+|Ilyas | denilly2|
+|Wolf | WolfVa|
+|Xian | xiamber2|
 
 ## Lokaal opstarten (XAMPP)
 
