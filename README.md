@@ -1,12 +1,12 @@
-# PechKompas 🧭
+## PechKompas 🧭
 
 Pechverhelping-applicatie in PHP + MySQL (OOP). Klanten doen een oproep als ze in panne staan, medewerkers sturen een pechverhelper, en pechverhelpers sluiten het dossier af.
 
-# Online website
+## Online website
 https://pechkompas.site.je/login.php
 
-# Team
-| First name | Username |
+## Team
+| Voornaam | GitHub |
 |------------|----------|
 |Zeno        | zenovh3|
 |Ilyas | denilly2|
