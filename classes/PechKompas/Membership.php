@@ -1,9 +1,37 @@
 <?php
     namespace PechKompas;
 
-    class Membership {
+    use PechKompas\Interfaces\iSaveable;
+
+    class Membership implements iSaveable {
         public const FREE_CALLS_PER_YEAR = 3;
         public const YEAR_PRICE = 200.00;
+
+        private int $userId = 0;
+
+        public function getUserId(): int {
+            return $this->userId;
+        }
+
+        public function setUserId(int $userId): self {
+            if ($userId <= 0) {
+                throw new \Exception("Onbekende klant.");
+            }
+            $this->userId = $userId;
+            return $this;
+        }
+
+        // Een nieuw lidmaatschap van één jaar vanaf vandaag, voor €200 (YEAR_PRICE).
+        // Start zelf geen transactie: zo kan dit deel uitmaken van een grotere transactie (zie User::createCustomer()).
+        // Een bestaand lidmaatschap verlengen doe je met startOrRenew().
+        public function save(): bool {
+            $conn = Database::connect();
+            $statement = $conn->prepare('INSERT INTO memberships (user_id, start_date, end_date, price)
+                VALUES (:user_id, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 1 YEAR), :price)');
+            $statement->bindValue(':user_id', $this->userId, \PDO::PARAM_INT);
+            $statement->bindValue(':price', self::YEAR_PRICE);
+            return $statement->execute();
+        }
 
         public static function startOrRenew(int $userId, string $expectedEnd): void {
             $conn = Database::connect();

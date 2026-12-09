@@ -654,6 +654,40 @@ img {
     font-size: 0.9rem;
 }
 
+/* Formulier in delen: klant, voertuig, lidmaatschap (customer-new.php) */
+.form__group {
+    border: 0;
+    padding: 0;
+    margin: 0 0 12px;
+}
+
+.form__legend {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.form__link--back {
+    text-align: left;
+    margin: 0 0 12px;
+}
+
+/* Knop die niet de volle breedte neemt, bv. "Nieuwe klant" */
+.btn--inline {
+    display: inline-block;
+    width: auto;
+    padding: 12px 22px;
+    font-size: 1rem;
+    text-decoration: none;
+}
+
+.dashboard__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
 /* Menu in de bovenbalk (medewerker) */
 .topbar__nav {
     display: flex;

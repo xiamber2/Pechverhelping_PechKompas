@@ -87,6 +87,47 @@
             }
         }
 
+        // Een medewerker maakt een klant aan: account (meteen actief) + eerste voertuig + lidmaatschap van een jaar.
+        // Dat zijn drie INSERTs. Ze zitten samen in één TRANSACTIE: of alles lukt, of er wordt niets bewaard.
+        //   beginTransaction() = "vanaf nu alles voorlopig bijhouden"
+        //   commit()           = "alles klopt, bewaar het nu echt"
+        //   rollBack()         = "er liep iets mis, maak alles sinds beginTransaction() ongedaan"
+        // Vehicle::save() en Membership::save() gebruiken dezelfde verbinding (Database::connect() geeft altijd
+        // dezelfde PDO terug), dus ze vallen automatisch binnen deze transactie.
+        // Geeft het id van de nieuwe klant terug.
+        public function createCustomer(Vehicle $vehicle): int {
+            if (strlen($this->password) < 8 || strlen($this->password) > 72) {
+                throw new \Exception("Het wachtwoord moet tussen 8 en 72 tekens lang zijn.");
+            }
+
+            $conn = Database::connect();
+            $conn->beginTransaction();
+            try {
+                $statement = $conn->prepare('INSERT INTO users (firstname, lastname, email, phone, password, role, is_active) VALUES (:firstname, :lastname, :email, :phone, :password, \'customer\', 1)');
+                $statement->bindValue(':firstname', $this->firstname);
+                $statement->bindValue(':lastname', $this->lastname);
+                $statement->bindValue(':email', $this->email);
+                $statement->bindValue(':phone', $this->phone);
+                $statement->bindValue(':password', password_hash($this->password, PASSWORD_DEFAULT));
+                $statement->execute();
+                $customerId = (int) $conn->lastInsertId();
+
+                $vehicle->setUserId($customerId)->save();
+
+                $membership = new Membership();
+                $membership->setUserId($customerId)->save();
+
+                $conn->commit();
+                return $customerId;
+            } catch (\Throwable $e) {
+                $conn->rollBack();
+                if ($e instanceof \PDOException && $e->getCode() === '23000') {
+                    throw new \Exception("Er bestaat al een account met het e-mailadres " . $this->email . ".");
+                }
+                throw $e;
+            }
+        }
+
         public function login(): bool {
             $conn = Database::connect();
             $statement = $conn->prepare('SELECT id, firstname, password, role, is_active FROM users WHERE email = :email');
