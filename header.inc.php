@@ -11,6 +11,7 @@ $menus = [
     'admin' => [
         'admin.php' => 'Oproepen',
         'customers.php' => 'Klanten',
+        'stats.php' => 'Jaaroverzicht',
     ],
 ];
 $menu = $menus[$_SESSION['role'] ?? ''] ?? [];

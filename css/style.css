@@ -871,3 +871,46 @@ img {
 #helper-phone[hidden], #running-call[hidden] {
     display: none;
 }
+
+.report-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.report-filter select {
+    width: 7em;
+    padding: 8px 12px;
+    border: 1px solid #aeb8c7;
+    border-radius: 8px;
+    background-color: white;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.report-table,
+.report-table thead th {
+    font-size: 1.125rem;
+}
+
+.report-table th[scope="row"] {
+    white-space: normal;
+}
+
+.report-table td,
+.report-table thead th:last-child {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.report-table .positive { color: #11643a; }
+.report-table .negative { color: #a32b25; }
+
+.report-table tbody tr:last-child > * {
+    background: var(--grey-light);
+    border-top: 2px solid var(--border);
+    font-weight: 700;
+}
