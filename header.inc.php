@@ -8,6 +8,10 @@ $roleLabel = $roleLabels[$_SESSION['role'] ?? ''] ?? 'Gebruiker';
 
 // Menu per rol. Voorlopig heeft alleen de medewerker meerdere pagina's.
 $menus = [
+    'customer' => [
+        'customer.php' => 'Pechhulp',
+        'vehicles.php' => 'Mijn voertuigen',
+    ],
     'admin' => [
         'admin.php' => 'Oproepen',
         'customers.php' => 'Klanten',

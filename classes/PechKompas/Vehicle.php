@@ -49,7 +49,7 @@
         // We bewaren nummerplaten altijd in hoofdletters, bv. 1-ABC-123.
         public function setLicensePlate(string $licensePlate): self {
             $licensePlate = strtoupper($this->cleanText($licensePlate, "de nummerplaat", 20));
-            if (!preg_match('/^[A-Z0-9 \-]{2,20}$/', $licensePlate)) {
+            if (!preg_match('/^(?:[0-9]-[A-Z]{3}-[0-9]{3}|[A-Z]{3}-[0-9]{3})$/', $licensePlate)) {
                 throw new \Exception("Vul een geldige nummerplaat in, bv. 1-ABC-123.");
             }
             $this->licensePlate = $licensePlate;
@@ -82,5 +82,18 @@
             $statement->bindValue(':user_id', $userId);
             $statement->execute();
             return (bool) $statement->fetch();
+        }
+
+        // Verwijder alleen een voertuig van deze klant.
+        public static function delete(int $vehicleId, int $userId): void {
+            $conn = Database::connect();
+            $statement = $conn->prepare('DELETE FROM vehicles WHERE id = :id AND user_id = :user_id');
+            $statement->bindValue(':id', $vehicleId, \PDO::PARAM_INT);
+            $statement->bindValue(':user_id', $userId, \PDO::PARAM_INT);
+            $statement->execute();
+
+            if ($statement->rowCount() === 0) {
+                throw new \Exception("Dit voertuig bestaat niet of is niet van jou.");
+            }
         }
     }

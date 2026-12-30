@@ -127,6 +127,8 @@ $statusLabels = [
                             <?php endforeach; ?>
                         </select>
                     </div>
+                <?php else: ?>
+                    <p class="form__hint">Je hebt nog geen voertuig toegevoegd. <a href="vehicles.php">Voeg eerst een voertuig toe</a>.</p>
                 <?php endif; ?>
 
                 <div class="form__field">
